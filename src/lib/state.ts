@@ -1,7 +1,6 @@
 import { effect, signal } from '@preact/signals'
 
-// Storage key kept from the app's earlier working name so existing progress is not lost
-const KEY = 'stepwise.v1'
+const KEY = 'nowl.v1'
 const DAY = 86400000
 
 /** Local day number (days since 1970, in the user's timezone) */
