@@ -2,7 +2,7 @@ import { judge } from '../src/lib/text'
 import { hash32, encodeProgress, decodeProgress, toFrames, makeAssembler, SINGLE_MAX, makeLink } from '../src/lib/sync'
 import { today, progress, recordItems } from '../src/lib/state'
 import { courses } from '../src/courses'
-import { buildPart, mc, textOnly, needsAudio, type Ex } from '../src/lib/session'
+import { buildPart, clozeEx, mc, textOnly, needsAudio, type Ex } from '../src/lib/session'
 import { partsOf, partDone, lessonStatus } from '../src/lib/course'
 ;(globalThis as any).location = { origin: 'https://example.github.io', pathname: '/nowl/' }
 const c = courses[0]
@@ -85,6 +85,14 @@ console.log(out.join('\n'))
     console.log((all24.length === new Set(all24).size ? 'PASS' : 'FAIL') + ' no sync id collisions incl. readings')
     const dr = decodeProgress(encodeProgress({ items: Object.fromEntries(reads.map((l) => ['spanish/read-' + l.id, { s: 2, t: T }])) }), courses) as any
     console.log((Object.keys(dr.items).length === reads.length ? 'PASS' : 'FAIL') + ' sync: reading completion roundtrips')
+  }
+  {
+    const cl = items.filter((i) => i.cloze)
+    const bad = cl.filter((i) => {
+      const e = clozeEx(c, i, 'choose') as any
+      return i.cloze!.before + i.cloze!.answer + i.cloze!.after !== i.es || !e.options.includes(i.cloze!.answer) || new Set(e.options).size !== e.options.length || e.options.length < 4
+    })
+    console.log((bad.length ? 'FAIL' : 'PASS') + ' verb drills well-formed (' + cl.length + ' gap sentences)' + (bad.length ? ': ' + bad.map((b) => b.id).join(', ') : ''))
   }
   console.log(`course: ${c.units.length} units, ${ls.length} lessons, ${items.length} phrases`)
 }

@@ -9,6 +9,8 @@ export interface Item {
   en: string
   tip?: string
   lessonId: string
+  /** Verb drill: the sentence with one form blanked out. `es` holds the full sentence. */
+  cloze?: { before: string; answer: string; after: string; verb: string }
 }
 
 export interface Question {

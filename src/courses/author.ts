@@ -34,3 +34,22 @@ export const reading = (id: string, title: string, es: string, en: string, qs: Q
   items: [],
   reading: { es, en, qs },
 })
+
+/**
+ * Verb drill lesson. Rows are [sentence with {form|infinitive}, english], e.g.
+ * ['Ayer yo {tuve|tener} mucho trabajo', 'Yesterday I had a lot of work'].
+ * Each row becomes a phrase (so progress, review and sync work as usual) that is asked as a gap-fill.
+ */
+export function verbs(id: string, title: string, note: string, rows: [string, string][]): Lesson {
+  const items: Item[] = rows.map(([raw, en]) => {
+    const m = raw.match(/^(.*)\{([^|}]+)\|([^}]+)\}(.*)$/)
+    if (!m) throw new Error(`verbs(): row needs {form|infinitive}: ${raw}`)
+    const [, before, answer, verb, after] = m
+    const es = before + answer + after
+    const itemId = slug(es)
+    if (seen.has(itemId)) console.warn(`Duplicate item id: ${itemId} (lesson ${id})`)
+    seen.add(itemId)
+    return { id: itemId, es, alts: [], en, tip: `${answer} = ${verb}`, lessonId: id, cloze: { before, answer, after, verb } }
+  })
+  return { id, title, note: note || undefined, items }
+}

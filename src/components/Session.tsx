@@ -5,7 +5,7 @@ import { needsAudio, retryEx, textOnly, type Built, type Ex } from '../lib/sessi
 import { say } from '../lib/speech'
 import { settings } from '../lib/state'
 import { Icon } from './Icon'
-import { Bank, Intro, Match, MC, Speak, Type, type ExResult } from './exercises'
+import { Bank, Cloze, Intro, Match, MC, Speak, Type, type ExResult } from './exercises'
 
 export interface SessionResult {
   errors: Record<string, number>
@@ -92,6 +92,7 @@ export function Session({ course, built, onDone, onQuit }: { course: Course; bui
         {ex.kind === 'type' && <Type ex={ex} {...props} />}
         {ex.kind === 'match' && <Match ex={ex} {...props} />}
         {ex.kind === 'speak' && <Speak ex={ex} {...props} />}
+        {ex.kind === 'cloze' && <Cloze ex={ex} {...props} />}
       </div>
       <div class={`session-foot ${res ? (res.correct ? 'good' : 'bad') : ''}`}>
         {ex.kind === 'intro' ? (

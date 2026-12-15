@@ -4,6 +4,7 @@ import { moreUnits } from './a1-plus'
 import { a2Units } from './a2'
 import { vocabUnits } from './more-vocab'
 import { readingsByUnit } from './readings'
+import { verbsAfter } from './verbs'
 
 /**
  * Latin American Spanish, beginner to A2. Reading lessons live in readings.ts and are appended to their unit.
@@ -321,5 +322,7 @@ export const spanish: Course = {
     ...moreUnits,
     ...a2Units,
     ...vocabUnits,
-  ].map((u) => (readingsByUnit[u.id] ? { ...u, lessons: [...u.lessons, ...readingsByUnit[u.id]] } : u)),
+  ]
+    .map((u) => ({ ...u, lessons: u.lessons.flatMap((l) => [l, ...(verbsAfter[l.id] ?? [])]) }))
+    .map((u) => (readingsByUnit[u.id] ? { ...u, lessons: [...u.lessons, ...readingsByUnit[u.id]] } : u)),
 }

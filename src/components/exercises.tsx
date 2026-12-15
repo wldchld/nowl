@@ -245,6 +245,98 @@ export function Type({ ex, onResult, onNoAudio, locked }: Props<Extract<Ex, { ki
   )
 }
 
+// ---------------- verb gap-fill ----------------
+export function Cloze({ ex, onResult, locked }: Props<Extract<Ex, { kind: 'cloze' }>>) {
+  const c = ex.item.cloze!
+  const [text, setText] = useState('')
+  const [sel, setSel] = useState<string | null>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const typing = ex.mode === 'type'
+
+  useEffect(() => {
+    if (typing) input.current?.focus()
+  }, [])
+
+  const finish = (v: 'ok' | 'typo' | 'no') => {
+    if (v === 'ok') onResult({ correct: true, show: text.trim() === c.answer || !typing ? undefined : ex.item.es, speak: ex.item.es })
+    else if (v === 'typo') onResult({ correct: true, msg: 'Almost! Watch the spelling', show: ex.item.es, speak: ex.item.es })
+    else onResult({ correct: false, show: full(ex.item), speak: ex.item.es })
+  }
+  const pick = (o: string) => {
+    if (locked || sel !== null) return
+    setSel(o)
+    finish(norm(o) === norm(c.answer) ? 'ok' : 'no')
+  }
+  const submit = (giveUp = false) => {
+    if (!locked) finish(giveUp ? 'no' : judge(text, [c.answer]))
+  }
+
+  useEffect(() => {
+    if (typing) return
+    const h = (e: KeyboardEvent) => {
+      const n = Number(e.key)
+      if (n >= 1 && n <= ex.options.length) pick(ex.options[n - 1])
+    }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  })
+
+  return (
+    <div class="ex">
+      <h2 class="instr">{typing ? 'Type the missing verb' : 'Which form fits?'}</h2>
+      <div class="prompt">
+        <span class="prompt-text">
+          {c.before}
+          <span class={`blank ${locked ? 'filled' : ''}`}>{locked ? c.answer : '\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0'}</span>
+          {c.after}
+        </span>
+      </div>
+      <div class="sub">{ex.item.en} · verb: <b>{c.verb}</b></div>
+      {typing ? (
+        <>
+          <input
+            ref={input}
+            class="text-input"
+            value={text}
+            disabled={locked}
+            onInput={(e) => setText((e.target as HTMLInputElement).value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && text.trim()) {
+                e.preventDefault()
+                submit()
+              }
+            }}
+            placeholder="Type the form"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck={false}
+            lang="es"
+          />
+          {!locked && (
+            <div class="row">
+              <button class="btn ghost" onClick={() => submit(true)} type="button">I don't know</button>
+              <button class="btn primary" disabled={!text.trim()} onClick={() => submit()} type="button">Check</button>
+            </div>
+          )}
+        </>
+      ) : (
+        <div class="options">
+          {ex.options.map((o, i) => {
+            const state = sel === null ? '' : norm(o) === norm(c.answer) ? 'right' : o === sel ? 'wrong' : 'dim'
+            return (
+              <button key={o} class={`option ${state}`} onClick={() => pick(o)} type="button">
+                <span class="key">{i + 1}</span>
+                {o}
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
 // ---------------- match pairs ----------------
 export function Match({ ex, onResult, locked }: Props<Extract<Ex, { kind: 'match' }>>) {
   const right = useMemo(() => shuffle(ex.items), [ex])

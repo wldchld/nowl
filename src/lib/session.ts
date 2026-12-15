@@ -18,6 +18,7 @@ export type Ex =
   | { kind: 'type'; item: Item; mode: 'translate' | 'listen' }
   | { kind: 'match'; items: Item[] }
   | { kind: 'speak'; item: Item }
+  | { kind: 'cloze'; item: Item; mode: 'choose' | 'type'; options: string[] }
 
 export interface Built {
   queue: Ex[]
@@ -78,10 +79,31 @@ export function bank(course: Course, item: Item): Ex {
   return { kind: 'bank', item, tokens: shuffle([...tokens, ...extra]), accepted: [item.es, ...item.alts] }
 }
 
+/** Verb gap-fill. Choosing offers other forms of the same verb first, which is the point of the drill. */
+export function clozeEx(course: Course, item: Item, mode: 'choose' | 'type'): Ex {
+  const c = item.cloze!
+  let options: string[] = []
+  if (mode === 'choose') {
+    const pool = indexOf(course).items.filter((o) => o.cloze && o.id !== item.id && norm(o.cloze.answer) !== norm(c.answer))
+    const scored = pool.map((o) => ({ o, score: (o.cloze!.verb === c.verb ? 0 : 2) + (o.lessonId === item.lessonId ? 0 : 1) + Math.random() * 1.5 }))
+    scored.sort((a, b) => a.score - b.score)
+    const seen = new Set([norm(c.answer)])
+    for (const { o } of scored) {
+      if (seen.has(norm(o.cloze!.answer))) continue
+      seen.add(norm(o.cloze!.answer))
+      options.push(o.cloze!.answer)
+      if (options.length === 3) break
+    }
+    options = shuffle([c.answer, ...options])
+  }
+  return { kind: 'cloze', item, mode, options }
+}
+
 const typeEx = (item: Item, mode: 'translate' | 'listen'): Ex => ({ kind: 'type', item, mode })
 
 /** Exercise for reviewing an item at strength s: easier formats for weak items, recall for strong ones */
 export function reviewEx(course: Course, item: Item, s: number): Ex {
+  if (item.cloze) return clozeEx(course, item, s <= 3 ? 'choose' : 'type')
   if (s <= 2) return Math.random() < 0.5 ? mc(course, item, 'en', 'es') : mc(course, item, 'audio', 'es')
   if (s <= 4) return isPhrase(item) ? bank(course, item) : Math.random() < 0.5 ? typeEx(item, 'listen') : mc(course, item, 'en', 'es')
   return Math.random() < 0.5 ? typeEx(item, 'translate') : typeEx(item, 'listen')
@@ -89,6 +111,7 @@ export function reviewEx(course: Course, item: Item, s: number): Ex {
 
 /** Exercise inserted a few steps after a mistake: always a production task */
 export function retryEx(course: Course, item: Item): Ex {
+  if (item.cloze) return clozeEx(course, item, 'type')
   return isPhrase(item) ? bank(course, item) : mc(course, item, 'en', 'es')
 }
 
@@ -108,6 +131,7 @@ export function textOnly(ex: Ex): Ex {
 
 /** One short part of a lesson: meet 3-4 phrases, then use them, then recall them (~2 minutes) */
 export function buildPart(course: Course, group: Item[], speaking: boolean): Built {
+  if (group[0]?.cloze) return buildVerbPart(course, group)
   // 1. Meet the phrases, with immediate recognition checks
   const q: Ex[] = [{ kind: 'intro', items: group }]
   shuffle(group).forEach((it, j) => q.push(mc(course, it, j % 2 === 1 ? 'audio' : 'es', 'en')))
@@ -131,6 +155,18 @@ export function buildPart(course: Course, group: Item[], speaking: boolean): Bui
   const speak: Ex[] = speaking ? [{ kind: 'speak', item: shuffle(talk.length ? talk : group)[0] }] : []
 
   return { queue: [...q, ...prod, ...rec, ...speak], touched: [...group.map((i) => i.id), ...review.map((x) => x.item.id)] }
+}
+
+/** Verb drill part: see the sentences, pick the right form, then type it */
+function buildVerbPart(course: Course, group: Item[]): Built {
+  const review = dueItems(course)
+    .filter((x) => !group.some((g) => g.id === x.item.id))
+    .slice(0, 2)
+  const q: Ex[] = [{ kind: 'intro', items: group }]
+  for (const it of shuffle(group)) q.push(clozeEx(course, it, 'choose'))
+  const rec: Ex[] = shuffle(group).map((it) => clozeEx(course, it, 'type'))
+  for (const r of review) rec.splice(Math.floor(Math.random() * (rec.length + 1)), 0, reviewEx(course, r.item, r.st.s))
+  return { queue: [...q, ...rec], touched: [...group.map((i) => i.id), ...review.map((x) => x.item.id)] }
 }
 
 export function buildPractice(course: Course, speaking: boolean): Built | null {

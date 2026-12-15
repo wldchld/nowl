@@ -190,3 +190,6 @@ textarea.text-input { font-size: 0.9rem; margin: 0.8rem 0 0.5rem; }
 .verdict.no { color: var(--bad); }
 
 .backup-nudge { display: block; margin: 0 0 1rem; padding: 0.6rem 0.9rem; border: 1px dashed var(--accent); border-radius: var(--radius); color: var(--accent); font-size: 0.9rem; }
+
+.blank { display: inline-block; min-width: 4.5ch; border-bottom: 2px solid var(--ink); text-align: center; margin: 0 0.15em; }
+.blank.filled { border-bottom-color: var(--good); color: var(--good); }
