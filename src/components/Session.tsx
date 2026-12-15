@@ -63,7 +63,7 @@ export function Session({ course, built, onDone, onQuit }: { course: Course; bui
   // Enter = continue (when showing feedback or an intro card)
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.repeat || e.target instanceof HTMLButtonElement) return
+      if (e.key !== 'Enter' || e.repeat || e.defaultPrevented || e.target instanceof HTMLButtonElement) return
       if (resRef.current || ex?.kind === 'intro') next()
     }
     window.addEventListener('keydown', h)

@@ -141,7 +141,10 @@ export function Bank({ ex, onResult, locked }: Props<Extract<Ex, { kind: 'bank' 
   }
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' && !locked && chosen.length && !(e.target instanceof HTMLButtonElement)) check()
+      if (e.key === 'Enter' && !locked && chosen.length && !(e.target instanceof HTMLButtonElement)) {
+        e.preventDefault()
+        check()
+      }
       if (e.key === 'Backspace' && !locked) setChosen((c) => c.slice(0, -1))
     }
     window.addEventListener('keydown', h)
@@ -215,7 +218,10 @@ export function Type({ ex, onResult, onNoAudio, locked }: Props<Extract<Ex, { ki
         disabled={locked}
         onInput={(e) => setText((e.target as HTMLInputElement).value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && text.trim()) submit()
+          if (e.key === 'Enter' && text.trim()) {
+            e.preventDefault() // mark handled so the Continue shortcut ignores this same keypress
+            submit()
+          }
         }}
         placeholder="Type in Spanish"
         autocomplete="off"
