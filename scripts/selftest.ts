@@ -4,7 +4,7 @@ import { today, progress, recordItems } from '../src/lib/state'
 import { courses } from '../src/courses'
 import { buildPart, mc, textOnly, needsAudio, type Ex } from '../src/lib/session'
 import { partsOf, partDone, lessonStatus } from '../src/lib/course'
-;(globalThis as any).location = { origin: 'https://example.github.io', pathname: '/stepwise/' }
+;(globalThis as any).location = { origin: 'https://example.github.io', pathname: '/nowl/' }
 const c = courses[0]
 const ls = c.units.flatMap((u) => u.lessons)
 const out: string[] = []

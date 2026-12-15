@@ -143,7 +143,7 @@ function SyncSection() {
 
   const share = async () => {
     try {
-      await navigator.share({ title: 'Stepwise progress', url: link })
+      await navigator.share({ title: 'Nowl progress', url: link })
       patchMeta({ lastExport: Date.now() })
     } catch {
       /* cancelled */
@@ -151,10 +151,10 @@ function SyncSection() {
   }
 
   const download = () => {
-    const blob = new Blob([JSON.stringify({ app: 'stepwise', code, link })], { type: 'application/json' })
+    const blob = new Blob([JSON.stringify({ app: 'nowl', code, link })], { type: 'application/json' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = `stepwise-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `nowl-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     patchMeta({ lastExport: Date.now() })
   }

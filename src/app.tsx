@@ -35,7 +35,7 @@ export function App() {
       {!inSession && parts[0] !== 'lesson' && (
         <header class="topbar">
           <a href="#/" class="logo">
-            stepwise<i>.</i> <small>{course.title}</small>
+            nowl<i>.</i> <small>{course.title}</small>
           </a>
           <a href="#/settings" class="icon-btn" aria-label="Settings and sync"><Icon name="sliders" /></a>
         </header>
