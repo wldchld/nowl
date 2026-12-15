@@ -41,7 +41,14 @@ export function partsOf(lesson: Lesson): Item[][] {
 /** A part is done once every phrase in it has been learned (or the lesson was marked as known) */
 export const partDone = (courseId: string, part: Item[]) => part.every((i) => itemKey(courseId, i.id) in progress.value.items)
 
+/** Progress key (without course) that marks a reading lesson as done */
+export const readKey = (lesson: Lesson) => `read-${lesson.id}`
+
 export function lessonStatus(course: Course, lesson: Lesson) {
+  if (lesson.reading) {
+    const done = itemKey(course.id, readKey(lesson)) in progress.value.items ? 1 : 0
+    return { done, total: 1, complete: done === 1 }
+  }
   const parts = partsOf(lesson)
   const done = parts.filter((p) => partDone(course.id, p)).length
   return { done, total: parts.length, complete: done === parts.length }

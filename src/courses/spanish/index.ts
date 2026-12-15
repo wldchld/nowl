@@ -2,9 +2,11 @@ import type { Course } from '../../types'
 import { lesson as L, unit as U } from '../author'
 import { moreUnits } from './a1-plus'
 import { a2Units } from './a2'
+import { vocabUnits } from './more-vocab'
+import { readingsByUnit } from './readings'
 
 /**
- * Latin American Spanish, beginner (A1).
+ * Latin American Spanish, beginner to A2. Reading lessons live in readings.ts and are appended to their unit.
  * Rules for writing lessons: every item should earn its place, no filler, ~6-9 items per lesson.
  * "a|b" = accepted alternatives when typing/building the Spanish.
  */
@@ -318,5 +320,6 @@ export const spanish: Course = {
     ]),
     ...moreUnits,
     ...a2Units,
-  ],
+    ...vocabUnits,
+  ].map((u) => (readingsByUnit[u.id] ? { ...u, lessons: [...u.lessons, ...readingsByUnit[u.id]] } : u)),
 }

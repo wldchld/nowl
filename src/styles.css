@@ -175,3 +175,16 @@ textarea.text-input { font-size: 0.9rem; margin: 0.8rem 0 0.5rem; }
 .scanner .sub { color: #ddd; }
 .scanner video { width: min(100%, 420px); border-radius: var(--radius); }
 .toast { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; max-width: 520px; margin: 0 auto; background: var(--ink); color: var(--bg); padding: 0.8rem 1rem; border-radius: var(--radius); z-index: 30; }
+
+/* reading lessons */
+.reading { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.4rem 1.2rem 0.6rem; margin: 0 0 1.6rem; }
+.reading p { font-family: var(--serif); font-size: 1.12rem; line-height: 1.65; margin: 0.8rem 0; }
+.reading-tools { display: flex; justify-content: space-between; align-items: center; margin: 0.4rem -0.4rem 0; }
+.reading-en { border-top: 1px dashed var(--line); margin-top: 0.8rem; color: var(--muted); }
+.reading-en p { font-family: inherit; font-size: 0.95rem; line-height: 1.5; }
+.question { margin: 0 0 1.8rem; }
+.question h2 { font-size: 1.1rem; margin: 0 0 0.6rem; }
+.question .options { margin-bottom: 0.6rem; }
+.verdict { font-weight: 600; margin: 0.3rem 0 0; }
+.verdict.ok { color: var(--good); }
+.verdict.no { color: var(--bad); }

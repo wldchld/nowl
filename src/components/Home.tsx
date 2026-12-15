@@ -38,7 +38,7 @@ export function Home({ course }: { course: Course }) {
                   <a href={`#/lesson/${course.id}/${l.id}`} class={`lesson-row ${next?.id === l.id ? 'next' : ''}`}>
                     <span class="title">{l.title}</span>
                     <span class="meta">
-                      {st.complete ? 'Complete' : st.done ? `Part ${st.done + 1} next` : next?.id === l.id ? 'Start here' : `${l.items.length} phrases`}
+                      {st.complete ? 'Complete' : st.done ? `Part ${st.done + 1} next` : next?.id === l.id ? 'Start here' : l.reading ? 'Reading · about 3 min' : `${l.items.length} phrases`}
                     </span>
                     <span class="segs" aria-label={`${st.done} of ${st.total} parts done`}>
                       {Array.from({ length: st.total }, (_, i) => (

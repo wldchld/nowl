@@ -102,6 +102,12 @@ export function skipItems(course: string, itemIds: string[]) {
   progress.value = { items }
 }
 
+/** Mark something without phrases (a reading) as done */
+export function markDone(course: string, id: string) {
+  const k = itemKey(course, id)
+  progress.value = { items: { ...progress.value.items, [k]: { s: 2, t: today() } } }
+}
+
 export const isDue = (st: ItemState) => today() >= st.t + INTERVALS[st.s]
 
 /** Merge incoming progress. Never loses information, so it is safe to sync in any direction. */

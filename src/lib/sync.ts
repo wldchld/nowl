@@ -1,5 +1,6 @@
 import type { Course } from '../types'
 import { itemKey, today, type Progress } from './state'
+import { readKey } from './course'
 
 /**
  * Progress transfer format (v3).
@@ -62,8 +63,8 @@ export function decodeProgress(code: string, courses: Course[]): Progress | null
     for (const c of courses)
       for (const u of c.units)
         for (const l of u.lessons)
-          for (const it of l.items) {
-            const k = itemKey(c.id, it.id)
+          for (const id of l.reading ? [readKey(l)] : l.items.map((i) => i.id)) {
+            const k = itemKey(c.id, id)
             const h = hash24(k)
             lookup.set(h, [...(lookup.get(h) ?? []), k])
           }

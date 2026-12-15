@@ -1,4 +1,4 @@
-import type { Item, Lesson, Unit } from '../types'
+import type { Item, Lesson, Question, Unit } from '../types'
 
 /** [spanish, english, tip?]. Use "a|b" in the Spanish to accept alternative answers (first one is shown). */
 export type Row = [es: string, en: string, tip?: string]
@@ -18,3 +18,19 @@ export function lesson(id: string, title: string, note: string, rows: Row[]): Le
 }
 
 export const unit = (id: string, title: string, lessons: Lesson[]): Unit => ({ id, title, lessons })
+
+/** Question helper: correct answer(s) first, then the wrong ones. Options are shuffled when shown. */
+export const q = (question: string, right: string | string[], wrong: string[]): Question => ({
+  q: question,
+  right: Array.isArray(right) ? right : [right],
+  wrong,
+})
+
+/** A reading lesson: Spanish text, its English translation (revealed on request) and questions */
+export const reading = (id: string, title: string, es: string, en: string, qs: Question[]): Lesson => ({
+  id,
+  title,
+  note: undefined,
+  items: [],
+  reading: { es, en, qs },
+})

@@ -6,6 +6,7 @@ import { sttAvailable } from '../lib/speech'
 import { recordItems, settings, skipItems } from '../lib/state'
 import { Icon } from './Icon'
 import { Speaker } from './exercises'
+import { ReadingPage } from './Reading'
 import { Session, type SessionResult } from './Session'
 
 /** **bold** support for lesson notes */
@@ -36,6 +37,7 @@ export function LessonPage({ course, lessonId }: { course: Course; lessonId: str
   const [done, setDone] = useState<{ part: number; result: SessionResult } | null>(null)
 
   if (!lesson) return <div class="page">Lesson not found. <a href="#/">Back</a></div>
+  if (lesson.reading) return <ReadingPage course={course} lesson={lesson} />
   const parts = partsOf(lesson)
 
   const start = (part: number) => {

@@ -6,7 +6,9 @@ import { buildPart, mc, textOnly, needsAudio, type Ex } from '../src/lib/session
 import { partsOf, partDone, lessonStatus } from '../src/lib/course'
 ;(globalThis as any).location = { origin: 'https://example.github.io', pathname: '/nowl/' }
 const c = courses[0]
-const ls = c.units.flatMap((u) => u.lessons)
+const all = c.units.flatMap((u) => u.lessons)
+const ls = all.filter((l) => !l.reading)
+const reads = all.filter((l) => l.reading)
 const out: string[] = []
 const t = (n: string, ok: boolean) => out.push((ok ? 'PASS ' : 'FAIL ') + n)
 
@@ -68,5 +70,21 @@ console.log(out.join('\n'))
   console.log((lids.length ? 'FAIL' : 'PASS') + ' unique lesson ids' + (lids.length ? ': ' + lids.join(', ') : ''))
   console.log((ens.length ? 'FAIL' : 'PASS') + ' unique English meanings (keeps en->es prompts unambiguous)' + (ens.length ? ': ' + ens.join(' | ') : ''))
   { const hs = items.map((i) => hash32('spanish/' + i.id) & 0xffffff); const col = hs.length - new Set(hs).size; console.log((col ? 'FAIL' : 'PASS') + ' no 24-bit sync id collisions' + (col ? ': ' + col : '')) }
+  {
+    const bad: string[] = []
+    for (const l of reads) for (const [i, qq] of l.reading!.qs.entries()) {
+      const opts = [...qq.right, ...qq.wrong]
+      if (!qq.right.length || qq.wrong.length < 2 || new Set(opts).size !== opts.length) bad.push(l.id + ' q' + (i + 1))
+      if (qq.right.length === 1 && qq.right[0].length > 0 && opts.some((o) => o.length > 60)) bad.push(l.id + ' long option q' + (i + 1))
+    }
+    console.log((bad.length ? 'FAIL' : 'PASS') + ' reading questions well-formed' + (bad.length ? ': ' + bad.join(', ') : ''))
+    const sentences = reads.map((l) => [l.id, l.reading!.es.split(/[.!?]+\s/).length] as const)
+    console.log('readings: ' + reads.length + ' (sentences ' + sentences.map((x) => x[1]).join(',') + ')')
+    const rk = reads.map((l) => hash32('spanish/read-' + l.id) & 0xffffff)
+    const all24 = [...items.map((i) => hash32('spanish/' + i.id) & 0xffffff), ...rk]
+    console.log((all24.length === new Set(all24).size ? 'PASS' : 'FAIL') + ' no sync id collisions incl. readings')
+    const dr = decodeProgress(encodeProgress({ items: Object.fromEntries(reads.map((l) => ['spanish/read-' + l.id, { s: 2, t: T }])) }), courses) as any
+    console.log((Object.keys(dr.items).length === reads.length ? 'PASS' : 'FAIL') + ' sync: reading completion roundtrips')
+  }
   console.log(`course: ${c.units.length} units, ${ls.length} lessons, ${items.length} phrases`)
 }
