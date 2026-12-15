@@ -3,8 +3,8 @@
   "short_name": "Nowl",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#58a700",
+  "background_color": "#f5f0e6",
+  "theme_color": "#22252b",
   "icons": [
     {
       "src": "icon.svg",
