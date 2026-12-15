@@ -1,6 +1,7 @@
 import type { Course } from '../../types'
 import { lesson as L, unit as U } from '../author'
 import { moreUnits } from './a1-plus'
+import { a2Units } from './a2'
 
 /**
  * Latin American Spanish, beginner (A1).
@@ -316,5 +317,6 @@ export const spanish: Course = {
       ]),
     ]),
     ...moreUnits,
+    ...a2Units,
   ],
 }
