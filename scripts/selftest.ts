@@ -1,5 +1,5 @@
 import { judge } from '../src/lib/text'
-import { encodeProgress, decodeProgress, toFrames, makeAssembler, SINGLE_MAX, makeLink } from '../src/lib/sync'
+import { hash32, encodeProgress, decodeProgress, toFrames, makeAssembler, SINGLE_MAX, makeLink } from '../src/lib/sync'
 import { today, progress, recordItems } from '../src/lib/state'
 import { courses } from '../src/courses'
 import { buildPart, mc, textOnly, needsAudio, type Ex } from '../src/lib/session'
@@ -40,7 +40,8 @@ t('sync: old review capped at 31 days', d.items['spanish/gracias'].s === 6 && d.
 t('sync: garbage rejected', decodeProgress('abc', courses) === null)
 const mk = (n: number) => { const o: any = { items: {} }; let k = 0; for (const l of ls) for (const i of l.items) if (k++ < n) o.items['spanish/' + i.id] = { s: 2, t: T }; return o }
 const full = encodeProgress(mk(1e9))
-t('sync: full roundtrip', Object.keys((decodeProgress(full, courses) as any).items).length === 232)
+const total = ls.reduce((n, l) => n + l.items.length, 0)
+t('sync: full roundtrip (' + total + ' phrases)', Object.keys((decodeProgress(full, courses) as any).items).length === total)
 for (const n of [232, 1000, 3000, 10000]) { const len = 6 + n * 4; const code = Math.ceil(len * 4 / 3); out.push(`${n} phrases -> code ${code} chars, ${code + 60 <= SINGLE_MAX ? '1 QR' : Math.ceil(code / 800) + ' QR frames'}`) }
 // frames: out of order + duplicates + a repeated pass
 const fr = toFrames(full), asm = makeAssembler()
@@ -57,3 +58,15 @@ for (const l of ls) for (const p of partsOf(l)) for (const e of buildPart(c, p, 
 t('no audio exercise survives text mode', leaks === 0)
 void progress
 console.log(out.join('\n'))
+
+// ---- content integrity ----
+{
+  const items = ls.flatMap((l) => l.items)
+  const dup = (xs: string[]) => xs.filter((x, i) => xs.indexOf(x) !== i)
+  const ids = dup(items.map((i) => i.id)), lids = dup(ls.map((l) => l.id)), ens = dup(items.map((i) => i.en))
+  console.log((ids.length ? 'FAIL' : 'PASS') + ' unique phrase ids' + (ids.length ? ': ' + ids.join(', ') : ''))
+  console.log((lids.length ? 'FAIL' : 'PASS') + ' unique lesson ids' + (lids.length ? ': ' + lids.join(', ') : ''))
+  console.log((ens.length ? 'FAIL' : 'PASS') + ' unique English meanings (keeps en->es prompts unambiguous)' + (ens.length ? ': ' + ens.join(' | ') : ''))
+  { const hs = items.map((i) => hash32('spanish/' + i.id) & 0xffffff); const col = hs.length - new Set(hs).size; console.log((col ? 'FAIL' : 'PASS') + ' no 24-bit sync id collisions' + (col ? ': ' + col : '')) }
+  console.log(`course: ${c.units.length} units, ${ls.length} lessons, ${items.length} phrases`)
+}
