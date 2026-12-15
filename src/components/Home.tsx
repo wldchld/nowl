@@ -1,6 +1,6 @@
 import type { Course } from '../types'
 import { dueItems, learned, lessonStatus, nextLesson } from '../lib/course'
-import { progress } from '../lib/state'
+import { meta, progress } from '../lib/state'
 import { Icon } from './Icon'
 
 export function Home({ course }: { course: Course }) {
@@ -11,12 +11,20 @@ export function Home({ course }: { course: Course }) {
   const lessons = course.units.flatMap((u) => u.lessons)
   const complete = lessons.filter((l) => lessonStatus(course, l).complete).length
 
+  const staleBackup = known >= 10 && Date.now() - meta.value.lastExport > 14 * 86400000
+
   return (
     <div class="page">
       <p class="motto">No hearts, no energy, just learning.</p>
       <p class="overview">
         {complete} of {lessons.length} lessons · {known} phrases learned
       </p>
+
+      {staleBackup && (
+        <a class="backup-nudge" href="#/settings">
+          {meta.value.lastExport ? 'No backup for over two weeks.' : 'Progress is only on this device.'} Save or send a link →
+        </a>
+      )}
 
       <a class={`review ${due ? 'due' : ''}`} href="#/practice">
         <div>

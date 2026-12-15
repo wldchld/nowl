@@ -188,3 +188,5 @@ textarea.text-input { font-size: 0.9rem; margin: 0.8rem 0 0.5rem; }
 .verdict { font-weight: 600; margin: 0.3rem 0 0; }
 .verdict.ok { color: var(--good); }
 .verdict.no { color: var(--bad); }
+
+.backup-nudge { display: block; margin: 0 0 1rem; padding: 0.6rem 0.9rem; border: 1px dashed var(--accent); border-radius: var(--radius); color: var(--accent); font-size: 0.9rem; }

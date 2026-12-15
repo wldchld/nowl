@@ -181,6 +181,9 @@ function SyncSection() {
             <button class="btn" onClick={() => copy(link, 'Link')} type="button">Copy link</button>
             <button class="btn" onClick={download} type="button">Save file</button>
           </div>
+          <p class="sub">
+            Tips: the link <b>is</b> your progress, nothing is stored on a server. <b>Bookmark</b> it and your browser will sync it to your other devices, or <b>share it to yourself</b> (a notes app, email or a chat with yourself). Open it on the other device to merge.
+          </p>
         </>
       )}
       <p class="sub">{meta.value.lastExport ? `Last exported ${new Date(meta.value.lastExport).toLocaleString()}` : 'Never exported. Back up now and then.'}</p>
