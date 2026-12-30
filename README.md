@@ -5,8 +5,9 @@
 A small learning app that runs entirely in the browser. No accounts, no server, no limits:
 progress lives in your browser's localStorage and moves between devices with a link, a QR code or a file.
 
-There are two courses: **Spanish (Latin American), beginner** and **Guitar theory** (note names, the
-fretboard, intervals, scales, chords and keys, for players who read tabs). Lessons are split into short parts
+There are three courses: **Spanish (Latin American), beginner** and **Guitar theory** (note names, the
+fretboard, intervals, scales, chords and keys, for players who read tabs) and **Game dev basics**
+(programming, the game loop, maths, design and a first look at Unreal, for total beginners). Lessons are split into short parts
 (about two minutes each), every lesson is open from the start, and spaced repetition brings
 back what you are about to forget.
 
