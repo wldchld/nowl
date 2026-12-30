@@ -5,7 +5,8 @@
 A small learning app that runs entirely in the browser. No accounts, no server, no limits:
 progress lives in your browser's localStorage and moves between devices with a link, a QR code or a file.
 
-The first course is **Spanish (Latin American), beginner**. Lessons are split into short parts
+There are two courses: **Spanish (Latin American), beginner** and **Guitar theory** (note names, the
+fretboard, intervals, scales, chords and keys, for players who read tabs). Lessons are split into short parts
 (about two minutes each), every lesson is open from the start, and spaced repetition brings
 back what you are about to forget.
 
@@ -26,7 +27,8 @@ npm test        # logic self-tests
 npm run build   # production build into dist/
 ```
 
-Lessons are plain data in `src/courses/`. A phrase is `['spanish', 'english']`; use `a|b` in the
+Lessons are plain data in `src/courses/`. Card courses are built with the helpers in
+`src/courses/cards.ts` (guitar extras in `src/courses/guitar/author.ts`); note names and chord spellings are computed, not typed. A phrase is `['spanish', 'english']`; use `a|b` in the
 Spanish for alternative accepted answers. Phrase ids come from the Spanish text, so renaming a
 phrase resets its progress.
 

@@ -19,6 +19,7 @@ export type Ex =
   | { kind: 'match'; items: Item[] }
   | { kind: 'speak'; item: Item }
   | { kind: 'cloze'; item: Item; mode: 'choose' | 'type'; options: string[] }
+  | { kind: 'card'; item: Item }
 
 export interface Built {
   queue: Ex[]
@@ -103,6 +104,7 @@ const typeEx = (item: Item, mode: 'translate' | 'listen'): Ex => ({ kind: 'type'
 
 /** Exercise for reviewing an item at strength s: easier formats for weak items, recall for strong ones */
 export function reviewEx(course: Course, item: Item, s: number): Ex {
+  if (item.card) return { kind: 'card', item }
   if (item.cloze) return clozeEx(course, item, s <= 3 ? 'choose' : 'type')
   if (s <= 2) return Math.random() < 0.5 ? mc(course, item, 'en', 'es') : mc(course, item, 'audio', 'es')
   if (s <= 4) return isPhrase(item) ? bank(course, item) : Math.random() < 0.5 ? typeEx(item, 'listen') : mc(course, item, 'en', 'es')
@@ -111,6 +113,7 @@ export function reviewEx(course: Course, item: Item, s: number): Ex {
 
 /** Exercise inserted a few steps after a mistake: always a production task */
 export function retryEx(course: Course, item: Item): Ex {
+  if (item.card) return { kind: 'card', item }
   if (item.cloze) return clozeEx(course, item, 'type')
   return isPhrase(item) ? bank(course, item) : mc(course, item, 'en', 'es')
 }
@@ -132,6 +135,7 @@ export function textOnly(ex: Ex): Ex {
 /** One short part of a lesson: meet 3-4 phrases, then use them, then recall them (~2 minutes) */
 export function buildPart(course: Course, group: Item[], speaking: boolean): Built {
   if (group[0]?.cloze) return buildVerbPart(course, group)
+  if (group[0]?.card) return buildCardPart(course, group)
   // 1. Meet the phrases, with immediate recognition checks
   const q: Ex[] = [{ kind: 'intro', items: group }]
   shuffle(group).forEach((it, j) => q.push(mc(course, it, j % 2 === 1 ? 'audio' : 'es', 'en')))
@@ -169,6 +173,17 @@ function buildVerbPart(course: Course, group: Item[]): Built {
   return { queue: [...q, ...rec], touched: [...group.map((i) => i.id), ...review.map((x) => x.item.id)] }
 }
 
+/** Card part: read the facts, answer each, then answer each again mixed with reviews */
+function buildCardPart(course: Course, group: Item[]): Built {
+  const review = dueItems(course)
+    .filter((x) => !group.some((g) => g.id === x.item.id))
+    .slice(0, 2)
+  const card = (item: Item): Ex => ({ kind: 'card', item })
+  const first = shuffle(group).map(card)
+  const second = shuffle([...group, ...review.map((x) => x.item)]).map(card)
+  return { queue: [{ kind: 'intro', items: group }, ...first, ...second], touched: [...group.map((i) => i.id), ...review.map((x) => x.item.id)] }
+}
+
 export function buildPractice(course: Course, speaking: boolean): Built | null {
   let pick = dueItems(course).slice(0, 8)
   if (!pick.length) {
@@ -179,8 +194,9 @@ export function buildPractice(course: Course, speaking: boolean): Built | null {
   }
   if (!pick.length) return null
   const q: Ex[] = shuffle(pick).map((x) => reviewEx(course, x.item, x.st.s))
-  if (pick.length >= 4) q.splice(Math.ceil(q.length / 2), 0, { kind: 'match', items: shuffle(pick.map((x) => x.item)).slice(0, 5) })
-  if (speaking) {
+  // matching and speaking only make sense for phrases
+  if (pick.length >= 4 && !pick[0].item.card) q.splice(Math.ceil(q.length / 2), 0, { kind: 'match', items: shuffle(pick.map((x) => x.item)).slice(0, 5) })
+  if (speaking && !pick[0].item.card) {
     const sp = pick.map((x) => x.item).find((i) => wordCount(i.es) >= 2)
     if (sp) q.push({ kind: 'speak', item: sp })
   }

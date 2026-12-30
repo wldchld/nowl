@@ -4,6 +4,7 @@ import type { Ex } from '../lib/session'
 import { listenOnce, say, scoreSpeech, sttAvailable, ttsAvailable } from '../lib/speech'
 import { judge, norm, shuffle } from '../lib/text'
 import { Icon } from './Icon'
+import { CardList } from './cards'
 
 export interface ExResult {
   correct: boolean
@@ -50,7 +51,7 @@ export function Intro({ ex }: { ex: Extract<Ex, { kind: 'intro' }> }) {
   return (
     <div class="ex">
       <h2 class="instr">New</h2>
-      <div class="intro-list">
+      {ex.items[0].card ? <CardList items={ex.items} /> : <div class="intro-list">
         {ex.items.map((it) => (
           <div class="intro-card" key={it.id}>
             <Speaker text={it.es} />
@@ -61,7 +62,7 @@ export function Intro({ ex }: { ex: Extract<Ex, { kind: 'intro' }> }) {
             </div>
           </div>
         ))}
-      </div>
+      </div>}
     </div>
   )
 }

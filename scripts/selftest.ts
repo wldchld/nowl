@@ -4,6 +4,7 @@ import { today, progress, recordItems } from '../src/lib/state'
 import { courses } from '../src/courses'
 import { buildPart, clozeEx, mc, textOnly, needsAudio, type Ex } from '../src/lib/session'
 import { partsOf, partDone, lessonStatus } from '../src/lib/course'
+import { SHAPES, noteAt, spell } from '../src/courses/guitar/theory'
 ;(globalThis as any).location = { origin: 'https://example.github.io', pathname: '/nowl/' }
 const c = courses[0]
 const all = c.units.flatMap((u) => u.lessons)
@@ -95,4 +96,30 @@ console.log(out.join('\n'))
     console.log((bad.length ? 'FAIL' : 'PASS') + ' verb drills well-formed (' + cl.length + ' gap sentences)' + (bad.length ? ': ' + bad.map((b) => b.id).join(', ') : ''))
   }
   console.log(`course: ${c.units.length} units, ${ls.length} lessons, ${items.length} phrases`)
+}
+
+// ---- guitar course ----
+{
+  const g = courses.find((x) => x.id === 'guitar')!
+  const lessons = g.units.flatMap((u) => u.lessons)
+  const items = lessons.flatMap((l) => l.items)
+  const check = (n: string, bad: string[]) => console.log((bad.length ? 'FAIL ' : 'PASS ') + n + (bad.length ? ': ' + bad.join(', ') : ''))
+  const sp = (r: string, s: keyof typeof SHAPES) => spell(r, SHAPES[s] as [number, number][]).join(' ')
+  check('guitar: note positions', [noteAt(6, 3) === 'G', noteAt(5, 3) === 'C', noteAt(2, 1) === 'C', noteAt(4, 5) === 'G', noteAt(1, 12) === 'E'].flatMap((ok, i) => (ok ? [] : ['#' + i])))
+  check('guitar: spelling', [
+    sp('F', 'majorScale') === 'F G A B♭ C D E', sp('A', 'majorScale') === 'A B C♯ D E F♯ G♯', sp('E', 'minorScale') === 'E F♯ G A B C D',
+    sp('D', 'dom7') === 'D F♯ A C', sp('B', 'dim') === 'B D F', sp('E', 'minorPent') === 'E G A B D',
+  ].flatMap((ok, i) => (ok ? [] : ['#' + i])))
+  for (const co of courses.filter((x) => x.id !== 'spanish')) {
+    const cl = co.units.flatMap((u) => u.lessons)
+    const its = cl.flatMap((l) => l.items)
+    const ids = its.map((i) => i.id)
+    check(co.id + ': unique ids', ids.filter((x, i) => ids.indexOf(x) !== i))
+    check(co.id + ': lesson sizes', cl.filter((l) => l.items.length < 4 || l.items.length > 12).map((l) => l.id))
+    check(co.id + ': choices well-formed', its.filter((i) => i.card!.kind === 'choice' && new Set([i.es, ...(i.card as any).wrong]).size !== (i.card as any).wrong.length + 1).map((i) => i.id))
+    check(co.id + ': parts build', cl.filter((l) => partsOf(l).some((p) => buildPart(co, p, true).queue.some((e) => e.kind !== 'card' && e.kind !== 'intro'))).map((l) => l.id))
+    console.log(`${co.id}: ${cl.length} lessons, ${its.length} cards`)
+  }
+  const hashes = courses.flatMap((co) => co.units.flatMap((u) => u.lessons).flatMap((l) => (l.reading ? ['read-' + l.id] : l.items.map((i) => i.id)).map((id) => hash32(co.id + '/' + id) & 0xffffff)))
+  check('no sync id collisions across courses', hashes.length === new Set(hashes).size ? [] : ['collision'])
 }

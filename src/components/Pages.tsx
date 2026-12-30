@@ -5,6 +5,8 @@ import { buildPart, buildPractice, type Built } from '../lib/session'
 import { sttAvailable } from '../lib/speech'
 import { recordItems, settings, skipItems } from '../lib/state'
 import { Icon } from './Icon'
+import { CardList } from './cards'
+import { Fretboard } from './Fretboard'
 import { Speaker } from './exercises'
 import { ReadingPage } from './Reading'
 import { Session, type SessionResult } from './Session'
@@ -91,7 +93,14 @@ export function LessonPage({ course, lessonId }: { course: Course; lessonId: str
     <div class="page">
       <a class="back" href="#/"><Icon name="back" size={18} /> Contents</a>
       <h1>{lesson.title}</h1>
-      {lesson.note && <p class="note"><Rich text={lesson.note} /></p>}
+      {lesson.note && (
+        <div class="note">
+          {lesson.note.split('\n\n').map((p, i) => (
+            <p key={i}><Rich text={p} /></p>
+          ))}
+        </div>
+      )}
+      {lesson.diagram && <Fretboard dots={lesson.diagram} />}
 
       {parts.map((part, pi) => {
         const isDone = partDone(course.id, part)
@@ -101,17 +110,21 @@ export function LessonPage({ course, lessonId }: { course: Course; lessonId: str
               <h2>Part {pi + 1}</h2>
               <span class="status">{isDone ? 'Done' : pi === firstOpen ? 'Up next' : ''}</span>
             </header>
-            <div class="phrases">
-              {part.map((it) => (
-                <div class="phrase" key={it.id}>
-                  <Speaker text={it.es} />
-                  <div>
-                    <div class="es">{it.es}</div>
-                    <div class="en">{it.en}</div>
+            {part[0].card ? (
+              <CardList items={part} />
+            ) : (
+              <div class="phrases">
+                {part.map((it) => (
+                  <div class="phrase" key={it.id}>
+                    <Speaker text={it.es} />
+                    <div>
+                      <div class="es">{it.es}</div>
+                      <div class="en">{it.en}</div>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
             <button class={`btn ${pi === firstOpen ? 'primary' : ''} wide`} type="button" onClick={() => start(pi)}>
               {isDone ? 'Practice again' : `Start part ${pi + 1}`} <small>· about 2 min</small>
             </button>
@@ -143,7 +156,7 @@ export function PracticePage({ course }: { course: Course }) {
     return (
       <div class="page center">
         <h1>Nothing to review yet</h1>
-        <p class="sub">Finish a part of a lesson first. Its phrases will come back here when they are due.</p>
+        <p class="sub">Finish a part of a lesson first. What you learn there comes back here when they are due.</p>
         <div class="stack"><a class="btn primary" href="#/">Go to contents</a></div>
       </div>
     )

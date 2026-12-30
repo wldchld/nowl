@@ -18,7 +18,7 @@ export function importCode(text: string): boolean {
     return false
   }
   const { newItems } = mergeProgress(inc)
-  flash.value = newItems ? `Imported: ${newItems} new phrases. Existing progress was kept.` : 'Imported. Nothing new, you were already up to date.'
+  flash.value = newItems ? `Imported: ${newItems} new items. Existing progress was kept.` : 'Imported. Nothing new, you were already up to date.'
   return true
 }
 

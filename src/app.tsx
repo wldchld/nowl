@@ -20,8 +20,10 @@ if (location.hash.startsWith('#sync=')) {
 }
 
 export function App() {
-  const course = courses.find((c) => c.id === settings.value.course) ?? courses[0]
   const parts = route.value.replace(/^#\/?/, '').split('/')
+  // a lesson link names its own course (it may be bookmarked), everything else follows the switcher
+  const wanted = parts[0] === 'lesson' ? parts[1] : settings.value.course
+  const course = courses.find((c) => c.id === wanted) ?? courses[0]
 
   let page
   if (parts[0] === 'lesson') page = <LessonPage key={parts[2]} course={course} lessonId={parts[2]} />

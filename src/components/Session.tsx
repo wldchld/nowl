@@ -5,6 +5,7 @@ import { needsAudio, retryEx, textOnly, type Built, type Ex } from '../lib/sessi
 import { say } from '../lib/speech'
 import { settings } from '../lib/state'
 import { Icon } from './Icon'
+import { CardEx } from './cards'
 import { Bank, Cloze, Intro, Match, MC, Speak, Type, type ExResult } from './exercises'
 
 export interface SessionResult {
@@ -93,6 +94,7 @@ export function Session({ course, built, onDone, onQuit }: { course: Course; bui
         {ex.kind === 'match' && <Match ex={ex} {...props} />}
         {ex.kind === 'speak' && <Speak ex={ex} {...props} />}
         {ex.kind === 'cloze' && <Cloze ex={ex} {...props} />}
+        {ex.kind === 'card' && <CardEx ex={ex} {...props} />}
       </div>
       <div class={`session-foot ${res ? (res.correct ? 'good' : 'bad') : ''}`}>
         {ex.kind === 'intro' ? (
